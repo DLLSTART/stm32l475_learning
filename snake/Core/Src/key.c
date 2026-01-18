@@ -18,6 +18,7 @@
 
 #include "key.h"
 #include "gpio.h"
+#include <stdio.h>
 
 /* 按键消抖延时（单位：ms） */
 #define KEY_DEBOUNCE_DELAY_MS    10
@@ -31,39 +32,48 @@ void Key_Init(void)
 {
   GPIO_InitTypeDef GPIO_InitStruct = {0};
 
-  /* 使能 GPIO 时钟 */
+  /* Print initialization info */
+  printf("[Key] Initializing Key GPIOs...\r\n");
+
+  /* Enable GPIO clocks */
   KEY_UP_GPIO_CLK_ENABLE();
   KEY0_GPIO_CLK_ENABLE();
   KEY1_GPIO_CLK_ENABLE();
   KEY2_GPIO_CLK_ENABLE();
 
-  /* 配置 KEY_UP - PC13（上拉输入，按下为高电平） */
+  /* Configure KEY_UP - PC13 (Pull-down, pressed = HIGH) */
   GPIO_InitStruct.Pin = KEY_UP_GPIO_PIN;
   GPIO_InitStruct.Mode = GPIO_MODE_INPUT;
-  GPIO_InitStruct.Pull = GPIO_PULLDOWN;  /* 下拉，默认为低电平 */
+  GPIO_InitStruct.Pull = GPIO_PULLDOWN;
   GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_LOW;
   HAL_GPIO_Init(KEY_UP_GPIO_PORT, &GPIO_InitStruct);
 
-  /* 配置 KEY0 - PD10（上拉输入，按下为低电平） */
+  /* Configure KEY0 - PD10 (Pull-up, pressed = LOW) */
   GPIO_InitStruct.Pin = KEY0_GPIO_PIN;
   GPIO_InitStruct.Mode = GPIO_MODE_INPUT;
-  GPIO_InitStruct.Pull = GPIO_PULLUP;    /* 上拉，默认为高电平 */
+  GPIO_InitStruct.Pull = GPIO_PULLUP;
   GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_LOW;
   HAL_GPIO_Init(KEY0_GPIO_PORT, &GPIO_InitStruct);
 
-  /* 配置 KEY1 - PD9（上拉输入，按下为低电平） */
+  /* Configure KEY1 - PD9 (Pull-up, pressed = LOW) */
   GPIO_InitStruct.Pin = KEY1_GPIO_PIN;
   GPIO_InitStruct.Mode = GPIO_MODE_INPUT;
-  GPIO_InitStruct.Pull = GPIO_PULLUP;    /* 上拉，默认为高电平 */
+  GPIO_InitStruct.Pull = GPIO_PULLUP;
   GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_LOW;
   HAL_GPIO_Init(KEY1_GPIO_PORT, &GPIO_InitStruct);
 
-  /* 配置 KEY2 - PD8（上拉输入，按下为低电平） */
+  /* Configure KEY2 - PD8 (Pull-up, pressed = LOW) */
   GPIO_InitStruct.Pin = KEY2_GPIO_PIN;
   GPIO_InitStruct.Mode = GPIO_MODE_INPUT;
-  GPIO_InitStruct.Pull = GPIO_PULLUP;    /* 上拉，默认为高电平 */
+  GPIO_InitStruct.Pull = GPIO_PULLUP;
   GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_LOW;
   HAL_GPIO_Init(KEY2_GPIO_PORT, &GPIO_InitStruct);
+
+  printf("[Key] Key initialization completed\r\n");
+  printf("[Key] KEY_UP: PC13 (Pressed = HIGH)\r\n");
+  printf("[Key] KEY0:   PD10 (Pressed = LOW)\r\n");
+  printf("[Key] KEY1:   PD9  (Pressed = LOW)\r\n");
+  printf("[Key] KEY2:   PD8  (Pressed = LOW)\r\n");
 }
 
 /**

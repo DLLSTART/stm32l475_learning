@@ -49,7 +49,19 @@ target_link_directories(${CMAKE_PROJECT_NAME} PRIVATE
 target_sources(${CMAKE_PROJECT_NAME} PRIVATE
     # Add user sources here
     Core/Src/led_task.c
+    Core/Src/lcd_task.c      # New: LCD display task
+    Core/Src/event_flags.c   # New: Event-driven model
     Core/Src/key.c
+    Core/Src/i2c.c
+    Core/Src/usart.c
+    Core/Src/icm20608.c
+    Core/Src/imu_task.c
+    Core/Src/spi.c
+    Core/Src/lcd.c
+    Core/Src/spi1_driver.c
+    Core/Src/sd_card.c
+    Core/Src/sd_file_cmd.c
+    Core/Src/uart_cmd.c
 )
 
 # Add include paths

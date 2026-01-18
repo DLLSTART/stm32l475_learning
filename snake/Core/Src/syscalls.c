@@ -30,6 +30,9 @@
 #include <sys/time.h>
 #include <sys/times.h>
 
+/* USER CODE BEGIN Includes */
+#include "usart.h"  // UART 输出支持
+/* USER CODE END Includes */
 
 /* Variables */
 extern int __io_putchar(int ch) __attribute__((weak));
@@ -80,13 +83,21 @@ __attribute__((weak)) int _read(int file, char *ptr, int len)
 __attribute__((weak)) int _write(int file, char *ptr, int len)
 {
   (void)file;
+  
+  /* USER CODE BEGIN _write */
+  /* 重定向 printf 到 UART1 */
+  HAL_UART_Transmit(&huart1, (uint8_t*)ptr, len, HAL_MAX_DELAY);
+  return len;
+  /* USER CODE END _write */
+  
+  /* 原来的实现（使用 __io_putchar）
   int DataIdx;
-
   for (DataIdx = 0; DataIdx < len; DataIdx++)
   {
     __io_putchar(*ptr++);
   }
   return len;
+  */
 }
 
 int _close(int file)

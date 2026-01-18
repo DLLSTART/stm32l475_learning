@@ -19,11 +19,19 @@
 /* Includes ------------------------------------------------------------------*/
 #include "main.h"
 #include "cmsis_os.h"
+#include "fatfs.h"
+#include "i2c.h"
+#include "spi.h"
+#include "usart.h"
 #include "gpio.h"
 
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
-
+#include "debug_printf.h"
+#include <stdio.h>
+#include "lcd.h"           // Add LCD support
+// #include "uart_cmd.h"      // Temporarily disabled
+// #include "sd_file_cmd.h"   // Temporarily disabled
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -88,8 +96,32 @@ int main(void)
 
   /* Initialize all configured peripherals */
   MX_GPIO_Init();
+  MX_USART1_UART_Init();
+  MX_I2C3_Init();
+  MX_SPI1_Init();
+  MX_SPI3_Init();
+  MX_FATFS_Init();
   /* USER CODE BEGIN 2 */
-
+  
+  /* Enable debug output via UART */
+  Debug_Printf_Init();
+  
+  /* Print startup information */
+  printf("\r\n");
+  printf("========================================\r\n");
+  printf("  STM32L475VET6 System Started!\r\n");
+  printf("  Build Time: %s %s\r\n", __DATE__, __TIME__);
+  printf("  System Clock: 80 MHz\r\n");
+  printf("  FreeRTOS Heap: 15000 bytes\r\n");
+  printf("  Mode: Event-Driven Architecture\r\n");
+  printf("========================================\r\n");
+  printf("\r\n");
+  
+  /* LCD will be initialized in LCD Task */
+  /* SD card and UART commands temporarily disabled */
+  printf("[MAIN] LCD init moved to LCD Task\r\n");
+  printf("[MAIN] SD and UART command system disabled\r\n");
+  
   /* USER CODE END 2 */
 
   /* Init scheduler */

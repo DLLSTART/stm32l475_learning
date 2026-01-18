@@ -19,8 +19,10 @@
 
 /* Includes ------------------------------------------------------------------*/
 #include "led_task.h"
+#include "event_flags.h"
 #include "gpio.h"
 #include "key.h"
+#include <stdio.h>
 
 /* Private typedef -----------------------------------------------------------*/
 
@@ -68,76 +70,88 @@ void Led_Task_Init(void)
 }
 
 /**
-  * @brief  LED任务入口函数
-  * @note   根据按键控制LED状态：
-  *         - KEY_UP: 红灯常亮，其他灯灭
-  *         - KEY0: 蓝灯常亮，其他灯灭
-  *         - KEY2: 绿灯常亮，其他灯灭
-  *         - KEY1: 三盏灯都亮
+  * @brief  LED任务入口函数 (Event-driven)
+  * @note   等待LED事件并相应控制LED状态
   * @param  argument: 任务参数（未使用）
   * @retval None
   */
 void Led_Task_Entry(void *argument)
 {
-    uint8_t key_value = KEY_NONE;
+    uint32_t flags;
+    static uint32_t event_count = 0;
 
-    /* 初始化LED GPIO */
+    /* Initialize LED GPIO */
     Led_Task_Init();
-    
-    /* 初始化按键GPIO */
-    Key_Init();
 
-    /* 初始状态：蓝灯闪烁（保持原有开机闪烁效果） */
-    uint8_t blink_state = 1;  /* 闪烁状态标志 */
+    /* Print task startup info */
+    printf("\r\n[LED Task] Task started (Event-driven mode)\r\n");
+    printf("[LED Task] Waiting for LED events...\r\n\r\n");
 
-    /* 无限循环 */
+    /* Initial state: Blue LED blinking slowly */
+    LED_B_ON();
+    uint32_t blink_period = 500;  /* 500ms = slow blink */
+    uint8_t blink_enabled = 1;  /* Enable default blink */
+
+    /* Infinite loop */
     for(;;)
     {
-        /* 扫描按键 */
-        key_value = Key_Scan(KEY_SCAN_MODE_SINGLE);
-
-        switch(key_value)
-        {
-            case KEY_UP_PRESSED:
-                /* 按下 KEY_UP：红灯常亮，其他灯灭 */
-                LED_ALL_OFF();
-                LED_R_ON();
-                blink_state = 0;  /* 停止闪烁 */
-                break;
-
-            case KEY0_PRESSED:
-                /* 按下 KEY0：蓝灯常亮，其他灯灭 */
-                LED_ALL_OFF();
-                LED_B_ON();
-                blink_state = 0;  /* 停止闪烁 */
-                break;
-
-            case KEY2_PRESSED:
-                /* 按下 KEY2：绿灯常亮，其他灯灭 */
-                LED_ALL_OFF();
-                LED_G_ON();
-                blink_state = 0;  /* 停止闪烁 */
-                break;
-
-            case KEY1_PRESSED:
-                /* 按下 KEY1：三盏灯都亮 */
-                LED_ALL_ON();
-                blink_state = 0;  /* 停止闪烁 */
-                break;
-
-            case KEY_NONE:
-                /* 无按键按下：如果处于闪烁状态，继续闪烁蓝灯 */
-                if (blink_state)
-                {
-                    LED_B_TOGGLE();
-                }
-                break;
-
-            default:
-                break;
+        /* Wait for LED events (timeout: blink_period ms) */
+        flags = osEventFlagsWait(
+            system_event_flags,
+            EVENT_LED_MASK,         /* Wait for any LED event */
+            osFlagsWaitAny,         /* Any flag will trigger */
+            blink_period            /* Timeout for blink control */
+        );
+        
+        /* Check for timeout (no events) */
+        if ((flags & 0x80000000U) != 0) {
+            /* Timeout - perform blink action if enabled */
+            if (blink_enabled) {
+                LED_B_TOGGLE();
+            }
+            continue;
         }
-
-        /* 延时，控制扫描周期 */
-        osDelay(LED_TASK_SCAN_PERIOD_MS);
+        
+        /* Process LED events */
+        event_count++;
+        
+        if (flags & EVENT_LED_TOGGLE) {
+            /* Toggle LED */
+            printf("[LED Task] Event #%lu: TOGGLE\r\n", event_count);
+            LED_B_TOGGLE();
+            blink_enabled = 0;  /* Disable auto-blink */
+        }
+        
+        if (flags & EVENT_LED_ON) {
+            /* Turn all LEDs on (constant) */
+            printf("[LED Task] Event #%lu: ALL ON (Constant)\r\n", event_count);
+            LED_ALL_OFF();
+            LED_G_ON();  /* 绿灯常亮表示左倾 */
+            blink_enabled = 0;  /* Disable auto-blink */
+        }
+        
+        if (flags & EVENT_LED_OFF) {
+            /* Turn all LEDs off */
+            printf("[LED Task] Event #%lu: ALL OFF\r\n", event_count);
+            LED_ALL_OFF();
+            blink_enabled = 0;  /* Disable auto-blink */
+        }
+        
+        if (flags & EVENT_LED_BLINK_FAST) {
+            /* Fast blink (100ms) - 右倾 */
+            printf("[LED Task] Event #%lu: FAST BLINK (100ms) - Right Tilt\r\n", event_count);
+            LED_ALL_OFF();
+            blink_period = 100;
+            blink_enabled = 1;  /* Enable auto-blink */
+            LED_R_ON();  /* 立即打开红灯 */
+        }
+        
+        if (flags & EVENT_LED_BLINK_SLOW) {
+            /* Slow blink (500ms) - 水平 → 改为常亮 */
+            printf("[LED Task] Event #%lu: BLUE ON (Constant) - Level\r\n", event_count);
+            LED_ALL_OFF();
+            LED_B_ON();  /* 蓝灯常亮 */
+            blink_enabled = 0;  /* ✅ 禁用闪烁，保持常亮 */
+        }
     }
 }
