@@ -1,0 +1,2 @@
+# Excel 转 Markdown 工具依赖
+openpyxl>=3.0.0

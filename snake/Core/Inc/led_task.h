@@ -32,14 +32,40 @@ extern "C" {
 /* Exported types ------------------------------------------------------------*/
 
 /* Exported constants --------------------------------------------------------*/
-/* LED闪烁频率定义 - 2Hz表示每秒闪烁2次，周期为500ms */
-#define LED_TASK_BLINK_FREQ_HZ          2
-#define LED_TASK_TOGGLE_PERIOD_MS       (1000 / LED_TASK_BLINK_FREQ_HZ / 2)
+/* LED GPIO引脚定义（根据潘多拉开发板引脚分配表） */
+/* 红色 LED - PE7 */
+#define LED_R_GPIO_PORT                 GPIOE
+#define LED_R_GPIO_PIN                  GPIO_PIN_7
+#define LED_R_GPIO_CLK_ENABLE()         __HAL_RCC_GPIOE_CLK_ENABLE()
 
-/* LED GPIO引脚定义 - 开发板蓝色LED位于PE9 */
-#define LED_TASK_GPIO_PORT              GPIOE
-#define LED_TASK_GPIO_PIN               GPIO_PIN_9
-#define LED_TASK_GPIO_CLK_ENABLE()      __HAL_RCC_GPIOE_CLK_ENABLE()
+/* 绿色 LED - PE8 */
+#define LED_G_GPIO_PORT                 GPIOE
+#define LED_G_GPIO_PIN                  GPIO_PIN_8
+#define LED_G_GPIO_CLK_ENABLE()         __HAL_RCC_GPIOE_CLK_ENABLE()
+
+/* 蓝色 LED - PE9 */
+#define LED_B_GPIO_PORT                 GPIOE
+#define LED_B_GPIO_PIN                  GPIO_PIN_9
+#define LED_B_GPIO_CLK_ENABLE()         __HAL_RCC_GPIOE_CLK_ENABLE()
+
+/* LED 控制宏 */
+#define LED_R_ON()      HAL_GPIO_WritePin(LED_R_GPIO_PORT, LED_R_GPIO_PIN, GPIO_PIN_SET)
+#define LED_R_OFF()     HAL_GPIO_WritePin(LED_R_GPIO_PORT, LED_R_GPIO_PIN, GPIO_PIN_RESET)
+#define LED_R_TOGGLE()  HAL_GPIO_TogglePin(LED_R_GPIO_PORT, LED_R_GPIO_PIN)
+
+#define LED_G_ON()      HAL_GPIO_WritePin(LED_G_GPIO_PORT, LED_G_GPIO_PIN, GPIO_PIN_SET)
+#define LED_G_OFF()     HAL_GPIO_WritePin(LED_G_GPIO_PORT, LED_G_GPIO_PIN, GPIO_PIN_RESET)
+#define LED_G_TOGGLE()  HAL_GPIO_TogglePin(LED_G_GPIO_PORT, LED_G_GPIO_PIN)
+
+#define LED_B_ON()      HAL_GPIO_WritePin(LED_B_GPIO_PORT, LED_B_GPIO_PIN, GPIO_PIN_SET)
+#define LED_B_OFF()     HAL_GPIO_WritePin(LED_B_GPIO_PORT, LED_B_GPIO_PIN, GPIO_PIN_RESET)
+#define LED_B_TOGGLE()  HAL_GPIO_TogglePin(LED_B_GPIO_PORT, LED_B_GPIO_PIN)
+
+#define LED_ALL_ON()    do { LED_R_ON(); LED_G_ON(); LED_B_ON(); } while(0)
+#define LED_ALL_OFF()   do { LED_R_OFF(); LED_G_OFF(); LED_B_OFF(); } while(0)
+
+/* 任务扫描周期 */
+#define LED_TASK_SCAN_PERIOD_MS         20
 
 /* Exported macro ------------------------------------------------------------*/
 

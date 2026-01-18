@@ -1,0 +1,68 @@
+# clangd 配置文件 - STM32L475VET6 项目
+
+CompileFlags:
+  # 使用 compile_commands.json
+  CompilationDatabase: snake/build/Debug
+  
+  # 添加额外的编译标志
+  Add:
+    # ARM Cortex-M4 目标
+    - -target
+    - arm-none-eabi
+    - -mcpu=cortex-m4
+    - -mfpu=fpv4-sp-d16
+    - -mfloat-abi=hard
+    - -mthumb
+    
+    # C 标准
+    - -std=gnu11
+    
+    # 宏定义
+    - -DUSE_HAL_DRIVER
+    - -DSTM32L475xx
+    - -DSTM32_THREAD_SAFE_STRATEGY=4
+    - -DDEBUG
+    
+    # 警告抑制（减少不必要的警告）
+    - -Wno-unknown-attributes
+    - -Wno-ignored-attributes
+    - -Wno-gnu-zero-variadic-macro-arguments
+    
+  # 移除某些标志（避免 clangd 不支持的标志）
+  Remove:
+    - -mabi=aapcs
+    - -fdata-sections
+    - -ffunction-sections
+    - --specs=*
+
+# 诊断配置
+Diagnostics:
+  # 禁用某些烦人的诊断
+  Suppress:
+    - pp_file_not_found
+    - drv_unknown_argument
+    - unused-command-line-argument
+  
+  # 清理未使用的包含
+  UnusedIncludes: None
+  
+  # 缺失包含的处理
+  MissingIncludes: None
+
+# 索引配置
+Index:
+  # 后台索引
+  Background: Build
+  
+  # 标准库
+  StandardLibrary: No
+
+# InlayHints（内联提示）
+InlayHints:
+  Enabled: Yes
+  ParameterNames: Yes
+  DeducedTypes: Yes
+
+# 代码完成
+Completion:
+  AllScopes: Yes
